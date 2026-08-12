@@ -151,7 +151,7 @@ const Home = () => {
                     <video
                         ref={videoRef}
                         className="walkthrough__video"
-                        src="/Landing.mp4"
+                        src="/landing.mp4"
                         muted
                         playsInline
                         preload="auto"

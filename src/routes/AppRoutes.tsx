@@ -12,9 +12,9 @@ const AppRoutes = () =>{
         <Routes>
             <Route element={<ErrorBoundaryRoutes />}>
 
+                <Route path={routes.HOME} element={<Home />} />
                 <Route element={<PagesWithHeaderLayout />}>
                     <Route path={routes.LOGIN} element={<Login />} />
-                    <Route path={routes.HOME} element={<Home />} />
                     <Route element={<AuthenticatedRoutes />}>
                         {/** EX USER PROFILE */}
                     </Route>    
