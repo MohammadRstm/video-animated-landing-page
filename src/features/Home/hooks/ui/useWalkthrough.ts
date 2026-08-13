@@ -1,169 +1,99 @@
-import {
-    useEffect,
-    useRef,
-} from "react";
+import { useEffect, useRef } from "react";
 import { useWheelNavigation } from "./useWheelNavigation";
-import { useSceneNavigation } from "./useSceneNavigation"; 
+import { useSceneNavigation } from "./useSceneNavigation";
 import { scenes } from "../../data/scenes";
 
 /**
- * Orchestrator hook
+ * Top-level orchestrator for the cinematic walkthrough.
+ *
+ * Responsible for:
+ * - Owning the forward and reverse video DOM refs
+ * - Initialising both video elements to their starting positions
+ * - Wiring useSceneNavigation and useWheelNavigation together
+ * - Exposing the state and refs needed by the view
+ *
+ * Not responsible for playback logic, scene calculations, or input handling.
  */
-
 export const useWalkthrough = () => {
-    const forwardVideoRef =
-        useRef<HTMLVideoElement | null>(
-            null
-        );
+    const forwardVideoRef = useRef<HTMLVideoElement | null>(null);
+    const reverseVideoRef = useRef<HTMLVideoElement | null>(null);
+    const walkthroughRef  = useRef<HTMLElement | null>(null);
 
-    const reverseVideoRef =
-        useRef<HTMLVideoElement | null>(
-            null
-        );
-
-    const walkthroughRef =
-        useRef<HTMLElement | null>(
-            null
-        );
-
-    /*
-     * Scene navigation
-     */
-    const navigation =
-        useSceneNavigation({
-            forwardVideoRef,
-            reverseVideoRef,
-        });
-
-    /*
-     * Wheel navigation
-     */
-    useWheelNavigation({
-        walkthroughRef,
-
-        currentSceneRef:
-            navigation.currentSceneRef,
-
-        isTransitioning:
-            navigation.isTransitioning,
-
-        sceneCount:
-            scenes.length,
-
-        goToNextScene:
-            navigation.goToNextScene,
-
-        goToPreviousScene:
-            navigation.goToPreviousScene,
+    const navigation = useSceneNavigation({
+        forwardVideoRef,
+        reverseVideoRef,
     });
 
-    /*
-     * Initialize both videos.
+    useWheelNavigation({
+        walkthroughRef,
+        currentSceneRef:    navigation.currentSceneRef,
+        isTransitioningRef: navigation.isTransitioningRef,
+        sceneCount:         scenes.length,
+        goToNextScene:      navigation.goToNextScene,
+        goToPreviousScene:  navigation.goToPreviousScene,
+    });
+
+    /**
+     * Initialise both video elements once their metadata is available.
+     *
+     * Forward video: parked at the first scene's start time (0 s).
+     * Reverse video: parked at the mirrored position for the same scene,
+     *   i.e. reverseDuration - scenes[0].videoStart.
      */
     useEffect(() => {
-        const forward =
-            forwardVideoRef.current;
+        const forward = forwardVideoRef.current;
+        const reverse = reverseVideoRef.current;
+        if (!forward || !reverse) return;
 
-        const reverse =
-            reverseVideoRef.current;
+        let forwardReady = false;
+        let reverseReady = false;
 
-        if (!forward || !reverse) {
-            return;
-        }
+        const tryInit = () => {
+            if (!forwardReady || !reverseReady) return;
 
-        const initialize = () => {
             forward.pause();
             reverse.pause();
 
-            forward.currentTime =
-                scenes[0].videoStart;
-
-            if (
-                Number.isFinite(
-                    reverse.duration
-                )
-            ) {
-                reverse.currentTime =
-                    reverse.duration -
-                    scenes[0].videoStart;
-            }
+            forward.currentTime = scenes[0].videoStart;
+            reverse.currentTime = reverse.duration - scenes[0].videoStart;
         };
 
-        if (
-            forward.readyState >= 1 &&
-            reverse.readyState >= 1
-        ) {
-            initialize();
-        }
+        const onForwardMeta = () => { forwardReady = true; tryInit(); };
+        const onReverseMeta = () => { reverseReady = true; tryInit(); };
 
-        forward.addEventListener(
-            "loadedmetadata",
-            initialize
-        );
+        // Metadata may already be available if the browser cached the file.
+        if (forward.readyState >= 1) forwardReady = true;
+        if (reverse.readyState >= 1) reverseReady = true;
+        tryInit();
 
-        reverse.addEventListener(
-            "loadedmetadata",
-            initialize
-        );
+        forward.addEventListener("loadedmetadata", onForwardMeta);
+        reverse.addEventListener("loadedmetadata", onReverseMeta);
 
         return () => {
-            forward.removeEventListener(
-                "loadedmetadata",
-                initialize
-            );
-
-            reverse.removeEventListener(
-                "loadedmetadata",
-                initialize
-            );
-
+            forward.removeEventListener("loadedmetadata", onForwardMeta);
+            reverse.removeEventListener("loadedmetadata", onReverseMeta);
             forward.pause();
             reverse.pause();
         };
     }, []);
 
     const progress =
-        navigation.currentSceneIndex /
-        (scenes.length - 1);
+        navigation.currentSceneIndex / (scenes.length - 1);
 
     return {
-        /*
-         * DOM refs
-         */
         forwardVideoRef,
         reverseVideoRef,
         walkthroughRef,
 
-        /*
-         * Scene
-         */
-        currentScene:
-            navigation.currentScene,
+        currentScene:      navigation.currentScene,
+        currentSceneIndex: navigation.currentSceneIndex,
 
-        currentSceneIndex:
-            navigation.currentSceneIndex,
+        isTransitioning: navigation.isTransitioning,
+        activeVideo:     navigation.activeVideo,
 
-        /*
-         * Animation state
-         */
-        isTransitioning:
-            navigation.isTransitioning,
-
-        activeVideo:
-            navigation.activeVideo,
-
-        /*
-         * UI
-         */
         progress,
 
-        /*
-         * Scene actions
-         */
-        goToNextScene:
-            navigation.goToNextScene,
-
-        goToPreviousScene:
-            navigation.goToPreviousScene,
+        goToNextScene:     navigation.goToNextScene,
+        goToPreviousScene: navigation.goToPreviousScene,
     };
 };
