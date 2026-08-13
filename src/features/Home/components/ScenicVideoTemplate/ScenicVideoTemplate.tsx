@@ -49,7 +49,7 @@ const ScenicVideoTemplate = () => {
                             ? "walkthrough__video--active"
                             : ""
                     }`}
-                    src="/landing-reverse.mp4"
+                    src="/landing_reverse.mp4"
                     muted
                     playsInline
                     preload="auto"

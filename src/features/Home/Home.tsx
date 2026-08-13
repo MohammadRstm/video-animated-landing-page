@@ -6,10 +6,6 @@ const Home = () => {
         <main className="home">
             <ScenicVideoTemplate />
 
-            {/* ========================================
-                INTRODUCTION
-            ======================================== */}
-
             <section className="intro">
                 <div className="intro__label">
                     ARCHITECTURE / ENGINEERING
