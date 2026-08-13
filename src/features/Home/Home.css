@@ -16,7 +16,7 @@
      *
      * 7 scenes = 700vh.
      */
-    height: 500vh;
+    height: 300vh;
 
     isolation: isolate;
 }
