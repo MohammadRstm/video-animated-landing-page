@@ -14,6 +14,10 @@
 }
 
 .scroll-video__element {
+    position: absolute;
+    top: 0;
+    left: 0;
+
     display: block;
 
     width: 100%;
@@ -21,9 +25,9 @@
 
     object-fit: cover;
 
-    /*
-     * Prevent the browser from trying
-     * to optimize this as normal playback.
-     */
-    will-change: contents;
+    /* opacity is toggled in JS to swap which video is visible */
+    opacity: 0;
+    transition: opacity 0.1s linear;
+
+    will-change: contents, opacity;
 }

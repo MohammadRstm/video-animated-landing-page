@@ -1,14 +1,15 @@
 import "./Home.css";
+import ScenicVideoTemplate from "./components/ScenicVideoTemplate/ScenicVideoTemplate";
 // import ScenicVideoTemplate from "./components/ScenicVideoTemplate/ScenicVideoTemplate";
 import ScrollControlledVideo from "./components/ScrollControlledVideo/ScrollControlledVideo";
 
 const Home = () => {
     return (
         <main className="home">
-            {/* <ScenicVideoTemplate /> */}
+             {/* <ScenicVideoTemplate />  */}
             <ScrollControlledVideo
                 src="/landing.mp4"
-                smoothing={0.12}
+                reversedSrc="/landing_reverse.mp4"
             />
             <section className="intro">
                 <div className="intro__label">
